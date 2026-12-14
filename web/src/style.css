@@ -1,0 +1,1074 @@
+/*
+ * 스터디룸 예약 화면의 모양.
+ * 색: 먹색 글자, 강조색은 주황 하나. 파랑은 통신 기록의 HTTP 표시와 통계 막대, 초점 테두리에만 씁니다.
+ * 모서리: 상자 8px, 버튼과 입력 칸 6px, 작은 꼬리표 4px 로 통일합니다.
+ * 글씨: 교실 프로젝터로 보기 때문에 가장 작은 글씨도 15px 입니다.
+ */
+:root {
+  --ink: #1f2228;
+  --ink-2: #454b55;
+  --muted: #646b76;
+  --line: #d9dce1;
+  --line-strong: #8a919c;
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #f7f8fa;
+
+  --accent: #e0522a;
+  --accent-strong: #a93a18;
+  --accent-soft: #fceee8;
+
+  --blue: #2f6db5;
+  --blue-soft: #e9f0f9;
+
+  --ok: #1f7a4d;
+  --ok-soft: #e8f4ec;
+  --error: #b3261e;
+  --error-soft: #fbeae8;
+
+  --topbar-h: 60px;
+  --font: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --mono: Consolas, "D2Coding", Menlo, "Malgun Gothic", "Apple SD Gothic Neo", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+h1 {
+  font-size: 24px;
+  line-height: 1.3;
+}
+
+h2 {
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+h3 {
+  font-size: 16px;
+}
+
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 15px;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* ── 전체 틀 ───────────────────────────────────────── */
+
+.shell {
+  --dock: 38vh;
+  min-height: 100dvh;
+}
+
+.shell.log-collapsed {
+  --dock: 56px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 28px;
+  min-height: var(--topbar-h);
+  padding: 0 24px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.brand::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.tabs {
+  display: flex;
+  gap: 20px;
+  align-self: stretch;
+}
+
+.tab {
+  padding: 0 2px;
+  min-height: var(--topbar-h);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--ink-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab.is-active {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+  font-weight: 700;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  min-height: var(--topbar-h);
+}
+
+.who {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.socket {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.socket-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line-strong);
+}
+
+.socket-open {
+  color: var(--ok);
+}
+
+.socket-open .socket-dot {
+  background: var(--ok);
+}
+
+.socket-closed {
+  color: var(--error);
+}
+
+.socket-closed .socket-dot {
+  background: var(--error);
+}
+
+.socket-connecting {
+  color: var(--muted);
+}
+
+/* 넓은 화면: 왼쪽에 화면, 오른쪽에 통신 기록 */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 430px;
+  align-items: start;
+}
+
+.main {
+  container: main / inline-size;
+  padding: 24px 28px 56px;
+  min-width: 0;
+}
+
+.page {
+  display: grid;
+  gap: 20px;
+  max-width: 1160px;
+}
+
+.panel {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.placeholder {
+  min-height: 160px;
+}
+
+.empty {
+  padding: 16px;
+  background: var(--surface-2);
+  border: 1px dashed var(--line-strong);
+  border-radius: 6px;
+  color: var(--ink-2);
+}
+
+/* 목록과 상세를 나란히. 화면(main)이 좁으면 위아래로 쌓입니다. */
+.split {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+}
+
+.split-list {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+
+.split-detail {
+  min-width: 0;
+  scroll-margin-top: 124px;
+}
+
+@container main (min-width: 900px) {
+  .split {
+    grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);
+  }
+}
+
+/* ── 버튼, 입력 칸 ─────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 42px;
+  padding: 0 16px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #363b45;
+}
+
+.btn-small {
+  height: 34px;
+  padding: 0 12px;
+  font-size: 15px;
+}
+
+.btn-danger {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-width: 0;
+}
+
+.field label,
+.check-group legend {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  height: 42px;
+  padding: 0 10px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+}
+
+.field input:disabled {
+  background: #eceef1;
+  color: var(--muted);
+}
+
+.field-inline {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.field-inline input {
+  width: 200px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.form-stack {
+  gap: 14px;
+}
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.filter-row .field {
+  width: 200px;
+}
+
+.check-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 20px;
+  border: 0;
+}
+
+.check-group legend {
+  margin-bottom: 6px;
+}
+
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  cursor: pointer;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ink);
+}
+
+.inline-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.inline-fields .field {
+  width: 160px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 1px 8px;
+  background: #eceef1;
+  border-radius: 4px;
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip-strong {
+  background: var(--ink);
+  color: #ffffff;
+}
+
+/* ── 알림 문장 ─────────────────────────────────────── */
+
+.error-box {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  background: var(--error-soft);
+  border: 1px solid var(--error);
+  border-radius: 6px;
+}
+
+.error-text {
+  color: #8c1d17;
+  font-weight: 700;
+}
+
+.error-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-family: var(--mono);
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.error-detail {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.done-line {
+  padding: 10px 14px;
+  background: var(--ok-soft);
+  border: 1px solid var(--ok);
+  border-radius: 6px;
+  color: #17603c;
+  font-weight: 700;
+}
+
+.notice-line {
+  padding: 10px 14px;
+  background: var(--blue-soft);
+  border: 1px solid var(--blue);
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+/* ── 로그인 ────────────────────────────────────────── */
+
+.login {
+  display: grid;
+  gap: 16px;
+  max-width: 480px;
+}
+
+/* ── 스터디룸 찾기 ─────────────────────────────────── */
+
+.search-form {
+  gap: 16px;
+}
+
+.room-list {
+  display: grid;
+  gap: 10px;
+}
+
+/* 목록과 시간표가 위아래로 쌓일 만큼 좁지만 두 줄로 놓을 수는 있는 너비 */
+@container main (min-width: 640px) and (max-width: 899.98px) {
+  .room-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.room-card {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  align-content: start;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  text-align: left;
+}
+
+.room-card:hover {
+  border-color: var(--ink);
+}
+
+.room-card.is-selected {
+  border-color: var(--accent);
+  box-shadow: inset 5px 0 0 var(--accent);
+}
+
+.room-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.room-name {
+  font-size: 18px;
+}
+
+.room-meta {
+  color: var(--ink-2);
+}
+
+.room-card .chips {
+  margin-top: 4px;
+}
+
+.live {
+  padding: 1px 8px;
+  background: var(--accent-soft);
+  border-radius: 4px;
+  color: var(--accent-strong);
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.live-none {
+  background: none;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* 시간표를 불러오는 동안에도 자리를 미리 잡아 두어 화면이 출렁이지 않게 합니다. */
+.detail-panel {
+  min-height: 560px;
+}
+
+.slot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.slot-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+}
+
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(124px, 1fr));
+  gap: 8px;
+}
+
+.slot {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  min-height: 66px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  text-align: left;
+}
+
+.slot:disabled {
+  cursor: default;
+}
+
+.slot-time {
+  font-weight: 700;
+}
+
+.slot-who {
+  font-size: 15px;
+}
+
+.slot-free {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+button.slot-free:hover {
+  border-color: var(--ink);
+  background: var(--surface-2);
+}
+
+.slot-taken {
+  background: #e3e6ea;
+  border-color: #e3e6ea;
+  color: var(--ink-2);
+}
+
+.slot-mine {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.slot-picked {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.reserve-form {
+  display: grid;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.reserve-form .btn-primary {
+  justify-self: start;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.pager-text {
+  color: var(--ink-2);
+}
+
+/* ── 표 ────────────────────────────────────────────── */
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  height: 56px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+th {
+  height: auto;
+  border-bottom: 2px solid var(--ink);
+  color: var(--ink-2);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.row-canceled td {
+  color: var(--muted);
+}
+
+/* ── 공지 ──────────────────────────────────────────── */
+
+.notice-list {
+  display: grid;
+}
+
+.notice-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 12px 12px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.notice-item:hover {
+  background: var(--surface-2);
+}
+
+.notice-item.is-selected {
+  box-shadow: inset 5px 0 0 var(--accent);
+  background: var(--surface-2);
+}
+
+.notice-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+}
+
+.notice-content {
+  white-space: pre-wrap;
+  max-width: 65ch;
+}
+
+/* ── 통계 ──────────────────────────────────────────── */
+
+.bar-col {
+  width: 34%;
+  min-width: 140px;
+}
+
+.bar {
+  display: block;
+  height: 16px;
+  background: var(--blue);
+  border-radius: 3px;
+}
+
+.hour-bars {
+  display: grid;
+  gap: 8px;
+  max-width: 640px;
+}
+
+.hour-bars li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: 12px;
+}
+
+.hour-label {
+  font-weight: 700;
+  text-align: right;
+}
+
+.hour-count {
+  color: var(--ink-2);
+}
+
+/* ── 통신 기록 패널 ────────────────────────────────── */
+
+.log-panel {
+  position: sticky;
+  top: var(--topbar-h);
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--topbar-h));
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+}
+
+.log-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.log-count {
+  margin-right: auto;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.log-toggle {
+  display: none;
+}
+
+.log-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.log-legend {
+  display: grid;
+  gap: 6px;
+  padding: 12px 16px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.log-legend div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.log-empty {
+  padding: 16px;
+  color: var(--muted);
+}
+
+.tag {
+  flex: none;
+  display: inline-block;
+  min-width: 48px;
+  padding: 0 6px;
+  border-radius: 4px;
+  color: #ffffff;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.tag-http {
+  background: var(--blue);
+}
+
+.tag-ws {
+  background: #c4421c;
+}
+
+.log-row {
+  border-bottom: 1px solid var(--line);
+}
+
+.log-line {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 16px 10px 12px;
+  background: none;
+  border: 0;
+  border-left: 4px solid var(--blue);
+  font-family: var(--mono);
+  font-size: 15px;
+  text-align: left;
+}
+
+.log-ws .log-line {
+  border-left-color: var(--accent);
+}
+
+.log-line:hover,
+.log-line[aria-expanded="true"] {
+  background: var(--surface-2);
+}
+
+.log-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.log-method {
+  font-weight: 700;
+}
+
+.log-status {
+  font-weight: 700;
+}
+
+.status-ok {
+  color: var(--ok);
+}
+
+.status-fail {
+  color: var(--error);
+}
+
+.log-ms,
+.log-time {
+  color: var(--muted);
+}
+
+.log-time {
+  margin-left: auto;
+}
+
+.log-sub {
+  color: var(--ink-2);
+  word-break: break-all;
+}
+
+.log-ws .log-sub {
+  font-family: var(--font);
+  word-break: keep-all;
+}
+
+.log-detail {
+  display: grid;
+  gap: 6px;
+  padding: 10px 16px 16px;
+  background: var(--surface-2);
+  border-left: 4px solid var(--line);
+}
+
+.log-detail h3 {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.log-detail pre {
+  margin: 0;
+  max-height: 320px;
+  overflow: auto;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ── 구석 알림 ─────────────────────────────────────── */
+
+.toasts {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 30;
+  display: grid;
+  gap: 8px;
+  max-width: min(460px, calc(100vw - 48px));
+}
+
+.toast {
+  padding: 12px 16px;
+  background: var(--ink);
+  border-left: 5px solid var(--accent);
+  border-radius: 6px;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ── 좁은 화면: 통신 기록을 아래쪽에 붙입니다 ─────── */
+
+@media (max-width: 1179.98px) {
+  .layout {
+    display: block;
+  }
+
+  .main {
+    padding: 20px 16px calc(var(--dock) + 32px);
+  }
+
+  .log-panel {
+    position: fixed;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    height: var(--dock);
+    border-left: 0;
+    border-top: 2px solid var(--ink);
+  }
+
+  .log-toggle {
+    display: inline-flex;
+  }
+
+  .log-collapsed .log-body {
+    display: none;
+  }
+
+  .toasts {
+    left: 16px;
+    bottom: calc(var(--dock) + 12px);
+  }
+}
+
+@media (max-width: 899.98px) {
+  .topbar {
+    padding: 0 16px;
+  }
+
+  .topbar-right {
+    gap: 12px;
+  }
+
+  .tabs {
+    order: 3;
+    width: 100%;
+    min-height: 0;
+    overflow-x: auto;
+  }
+
+  .tab {
+    min-height: 46px;
+  }
+}
